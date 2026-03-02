@@ -1,0 +1,113 @@
+================================================================================
+SESSIONMIRROR CHEAT SHEET
+================================================================================
+
+QUICK START
+-----------
+1. Install: pip install -e .  (or add AutoProjects to PYTHONPATH)
+2. First run: sessionmirror --version
+3. Capture: sessionmirror capture --agent FORGE --description "Lumina session"
+
+================================================================================
+COMMON COMMANDS
+--------------------------------------------------------------------------------
+
+Capture Session:
+  sessionmirror capture --agent FORGE --description "Session summary"
+  sessionmirror capture -a ATLAS -d "Tool build complete" -p cursor
+
+Restore Session:
+  sessionmirror restore mirror_20260207_233015
+  sessionmirror restore mirror_20260207_233015 --max-tokens 2000
+  sessionmirror restore mirror_20260207_233015 --for-agent BOLT
+
+List Snapshots:
+  sessionmirror list
+  sessionmirror list --agent FORGE --limit 20
+
+Compare Snapshots:
+  sessionmirror diff mirror_20260207_233015 mirror_20260208_090000
+
+Chain Sessions:
+  sessionmirror chain mirror_20260207_140000 mirror_20260207_233015
+
+================================================================================
+PYTHON API
+--------------------------------------------------------------------------------
+
+Import:
+  from sessionmirror import SessionMirror, ContextCapture, ContextInjector
+
+Capture:
+  mirror = SessionMirror()
+  session_data = {
+      "tasks": {"completed": ["A"], "in_progress": ["B"]},
+      "files_touched": [{"path": "x.py", "action": "modified"}],
+      "next_session_priority": "Continue testing"
+  }
+  snapshot_id = mirror.capture(session_data, "FORGE", platform="cursor")
+
+Restore:
+  prompt = mirror.restore(snapshot_id)
+  prompt_short = mirror.restore(snapshot_id, max_tokens=2000)
+  handoff = mirror.restore(snapshot_id, target_agent="BOLT")
+
+List:
+  snaps = mirror.list_snapshots(agent="FORGE", limit=10)
+
+Diff:
+  changes = mirror.diff("mirror_20260207_233015", "mirror_20260208_090000")
+
+Chain:
+  mirror.chain(previous_id, current_id)
+
+================================================================================
+CONFIGURATION
+--------------------------------------------------------------------------------
+
+Storage Path:
+  Default: D:\BEACON_HQ\MEMORY_CORE_V2\02_SESSION_LOGS\SESSION_MIRRORS
+  Override: SESSIONMIRROR_STORAGE_PATH environment variable
+  Or: SessionMirror(storage_path="/custom/path")
+
+================================================================================
+INTEGRATION WITH OTHER TOOLS
+--------------------------------------------------------------------------------
+
+With ContextCompressor (optional):
+  Restore with --max-tokens uses ContextCompressor for smart compression
+
+With DevSnapshot (optional):
+  from_environment() uses DevSnapshot if installed for git/process capture
+
+With ContextPreserver (optional):
+  Importance ranking for injection (future)
+
+================================================================================
+TROUBLESHOOTING
+--------------------------------------------------------------------------------
+
+Error: "Snapshot not found"
+  -> Check snapshot_id matches list output
+  -> Verify storage path exists and is writable
+
+Error: "Cannot create storage"
+  -> Create D:\BEACON_HQ\MEMORY_CORE_V2\02_SESSION_LOGS\SESSION_MIRRORS manually
+  -> Or set SESSIONMIRROR_STORAGE_PATH to writable path
+
+Empty restore:
+  -> Ensure capture was called with valid session_data
+  -> Check JSON files in storage/AGENT_NAME/
+
+================================================================================
+RESOURCES
+--------------------------------------------------------------------------------
+
+Documentation: SessionMirror/README.md
+Examples: SessionMirror/EXAMPLES.md
+GitHub: https://github.com/DonkRonk17/SessionMirror
+Spec: D:\BEACON_HQ\TASK_QUEUE\TOOL_REQUEST_SessionMirror.md
+
+================================================================================
+Built by ATLAS (Team Brain) | For Logan Smith / Metaphy LLC | 2026-03-02
+================================================================================

@@ -1,0 +1,3 @@
+# SessionMirror - Zero required dependencies
+# Uses Python standard library only.
+# Optional integrations (ContextCompressor, DevSnapshot, etc.) use local imports.
